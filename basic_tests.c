@@ -31,9 +31,9 @@ int main()
     sleep_ms(500);
 
 #if PICO_RP2350
-    printf("chip family: RP2350\n");
+    printf(" chip family: RP2350\n");
 #else
-    printf("chip family: RP2040\n");
+    printf(" chip family: RP2040\n");
 #endif
 
     size_t bytes = 64 * 1024;
