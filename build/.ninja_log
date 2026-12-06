@@ -102,3 +102,13 @@
 6263	7040	8181971522639501	C:/Users/andre/Desktop/basic_tests/build/basic_tests.hex	ffabf5502ff0ff59
 6263	7040	8181971522639501	C:/Users/andre/Desktop/basic_tests/build/basic_tests.bin	ffabf5502ff0ff59
 6263	7040	8181971522639501	C:/Users/andre/Desktop/basic_tests/build/basic_tests.uf2	ffabf5502ff0ff59
+86	1118	8182598942525072	CMakeFiles/basic_tests.dir/basic_tests.c.obj	e22e0cd73d8df21b
+1119	4241	8182598984021000	basic_tests.elf	ffabf5502ff0ff59
+1119	4241	8182598984021000	basic_tests.dis	ffabf5502ff0ff59
+1119	4241	8182598984021000	basic_tests.hex	ffabf5502ff0ff59
+1119	4241	8182598984021000	basic_tests.bin	ffabf5502ff0ff59
+1119	4241	8182598984021000	basic_tests.uf2	ffabf5502ff0ff59
+1119	4241	8182598984021000	C:/Users/andre/Desktop/basic_tests/build/basic_tests.dis	ffabf5502ff0ff59
+1119	4241	8182598984021000	C:/Users/andre/Desktop/basic_tests/build/basic_tests.hex	ffabf5502ff0ff59
+1119	4241	8182598984021000	C:/Users/andre/Desktop/basic_tests/build/basic_tests.bin	ffabf5502ff0ff59
+1119	4241	8182598984021000	C:/Users/andre/Desktop/basic_tests/build/basic_tests.uf2	ffabf5502ff0ff59
