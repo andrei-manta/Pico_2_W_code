@@ -55,9 +55,24 @@ int main()
         free((void *)buf);
     }
 
-    while (true)
-    {
-        printf("I am alive!!!\n");
+#define IN_PIN 15
+
+    gpio_init(IN_PIN);
+    gpio_set_dir(IN_PIN, GPIO_IN);
+
+    while (true) {
+        gpio_disable_pulls(IN_PIN);
+        sleep_ms(1);
+        printf("no pull:   %d\n", gpio_get(IN_PIN));
+
+        gpio_pull_up(IN_PIN);
+        sleep_ms(1);
+        printf("pull-up:   %d\n", gpio_get(IN_PIN));
+
+        gpio_pull_down(IN_PIN);
+        sleep_ms(1);
+        printf("pull-down: %d\n", gpio_get(IN_PIN));
+
         sleep_ms(1000);
     }
 }
