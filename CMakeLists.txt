@@ -55,8 +55,7 @@ target_include_directories(basic_tests PRIVATE
 
 # Add any user requested libraries
 target_link_libraries(basic_tests
-    pico_stdlib
-    pico_multicore
+    hardware_i2c
 )
 
 pico_add_extra_outputs(basic_tests)
