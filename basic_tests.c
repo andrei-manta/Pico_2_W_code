@@ -1,87 +1,60 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
 #include "pico/stdlib.h"
+#include "pico/multicore.h"
 
-#define OUT_PIN 14
-#define IN_PIN  15
+#define TX_PIN 14
+#define RX_PIN 15
+#define BIT_US 104
 
-static uint32_t test_pattern(volatile uint32_t *buf, size_t n, uint32_t pat)
+static void send_byte(uint8_t b)
 {
-    uint32_t bad = 0;
-    for (size_t i = 0; i < n; i++) buf[i] = pat;
-    for (size_t i = 0; i < n; i++) if (buf[i] != pat) bad++;
-    return bad;
+    gpio_put(TX_PIN, 0);
+    busy_wait_us_32(BIT_US);
+    for (int i = 0; i < 8; i++) {
+        gpio_put(TX_PIN, (b >> i) & 1);
+        busy_wait_us_32(BIT_US);
+    }
+    gpio_put(TX_PIN, 1);
+    busy_wait_us_32(BIT_US);
 }
 
-static void memory_test(size_t bytes)
+static void rx_core(void)
 {
-    volatile uint32_t *buf = malloc(bytes);
-    if (!buf) {
-        printf("malloc failed\n");
-        return;
+    while (true) {
+        while (gpio_get(RX_PIN));
+        busy_wait_us_32(BIT_US * 3 / 2);
+        uint8_t b = 0;
+        for (int i = 0; i < 8; i++) {
+            b |= gpio_get(RX_PIN) << i;
+            busy_wait_us_32(BIT_US);
+        }
+        multicore_fifo_push_blocking(b);
     }
-    printf("testing %u bytes at %p\n", (unsigned)bytes, (void *)buf);
-
-    const uint32_t patterns[] = {0x00000000, 0xFFFFFFFF, 0xAAAAAAAA, 0x55555555};
-    uint32_t total_bad = 0;
-
-    for (size_t p = 0; p < sizeof(patterns) / sizeof(patterns[0]); p++) {
-        uint64_t t0 = time_us_64();
-        uint32_t bad = test_pattern(buf, bytes / 4, patterns[p]);
-        printf("0x%08lX: %lu bad, %lu us\n", (unsigned long)patterns[p],
-               (unsigned long)bad, (unsigned long)(time_us_64() - t0));
-        total_bad += bad;
-    }
-    printf("memory test: %s\n", total_bad ? "FAIL" : "PASS");
-    free((void *)buf);
-}
-
-static void pull_test(void)
-{
-    gpio_init(IN_PIN);
-    gpio_set_dir(IN_PIN, GPIO_IN);
-
-    gpio_disable_pulls(IN_PIN);
-    sleep_ms(1);
-    printf("no pull: %d  ", gpio_get(IN_PIN));
-
-    gpio_pull_up(IN_PIN);
-    sleep_ms(1);
-    printf("pull-up: %d  ", gpio_get(IN_PIN));
-
-    gpio_pull_down(IN_PIN);
-    sleep_ms(1);
-    printf("pull-down: %d\n", gpio_get(IN_PIN));
 }
 
 int main()
 {
     stdio_init_all();
     while (!stdio_usb_connected()) sleep_ms(100);
-    sleep_ms(500);
-
-    printf("chip: %s\n", PICO_RP2350 ? "RP2350" : "RP2040");
-    memory_test(64 * 1024);
-
-    for (int i = 0; i < 3; i++) {
-        pull_test();
-        sleep_ms(1000);
-    }
-
-    printf("connect GP%d to GP%d now\n", OUT_PIN, IN_PIN);
     sleep_ms(5000);
 
-    gpio_init(OUT_PIN);
-    gpio_set_dir(OUT_PIN, GPIO_OUT);
-    gpio_disable_pulls(IN_PIN);
+    gpio_init(TX_PIN);
+    gpio_set_dir(TX_PIN, GPIO_OUT);
+    gpio_put(TX_PIN, 1);
 
+    gpio_init(RX_PIN);
+    gpio_set_dir(RX_PIN, GPIO_IN);
+    gpio_pull_up(RX_PIN);
+
+    multicore_launch_core1(rx_core);
+    sleep_ms(100);
+
+    const char *msg = "Hello from GP14\n";
     while (true) {
-        for (int level = 0; level < 2; level++) {
-            gpio_put(OUT_PIN, level);
-            sleep_us(10);
-            printf("wrote %d, read %d\n", level, gpio_get(IN_PIN));
+        for (const char *p = msg; *p; p++) {
+            send_byte(*p);
+            printf("%c", (char)multicore_fifo_pop_blocking());
         }
-        sleep_ms(1000);
+        sleep_ms(2000);
     }
 }

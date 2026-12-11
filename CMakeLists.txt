@@ -54,9 +54,10 @@ target_include_directories(basic_tests PRIVATE
 )
 
 # Add any user requested libraries
-target_link_libraries(basic_tests 
-        
-        )
+target_link_libraries(basic_tests
+    pico_stdlib
+    pico_multicore
+)
 
 pico_add_extra_outputs(basic_tests)
 
