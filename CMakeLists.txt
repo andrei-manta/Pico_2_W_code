@@ -55,6 +55,7 @@ target_include_directories(basic_tests PRIVATE
 
 # Add any user requested libraries
 target_link_libraries(basic_tests
+    pico_stdlib
     hardware_adc
 )
 
