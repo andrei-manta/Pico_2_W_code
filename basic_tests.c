@@ -2,10 +2,10 @@
 #include "pico/stdlib.h"
 #include "hardware/adc.h"
 
-#define N_PINS 2
+#define N_PINS 3
 #define SAMPLES 200
 
-static const uint pins[N_PINS] = {26, 27};
+static const uint pins[N_PINS] = {26, 27, 28};
 
 static void measure(int ch, uint32_t *avg, uint16_t *swing)
 {
@@ -35,12 +35,20 @@ int main()
     for (int i = 0; i < N_PINS; i++) adc_gpio_init(pins[i]);
 
     while (true) {
+        uint16_t best_swing = 0;
+        int best = -1;
+
         for (int ch = 0; ch < N_PINS; ch++) {
             uint32_t avg;
             uint16_t swing;
             measure(ch, &avg, &swing);
             printf("GP%u avg %4lu swing %4u   ", pins[ch], (unsigned long)avg, swing);
+            if (swing > best_swing) {
+                best_swing = swing;
+                best = ch;
+            }
         }
+        if (best_swing > 100) printf("<- GP%u", pins[best]);
         printf("\n");
         sleep_ms(300);
     }
