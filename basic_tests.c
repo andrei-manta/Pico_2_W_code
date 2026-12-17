@@ -11,6 +11,11 @@ int main()
     adc_init();
     for (int pin = 26; pin <= 28; pin++) adc_gpio_init(pin);
 
+    bool touched[3] = {false, false, false};
+    int count[3] = {0, 0, 0};
+
+    printf("ready\n");
+
     while (true) {
         for (int ch = 0; ch < 3; ch++) {
             adc_select_input(ch);
@@ -23,9 +28,17 @@ int main()
                 if (v > hi) hi = v;
                 sleep_us(100);
             }
-            printf("GP%d %s   ", 26 + ch, (hi - lo) > 100 ? "TOUCH" : "-");
+            int swing = hi - lo;
+
+            if (!touched[ch] && swing > 100) {
+                touched[ch] = true;
+                count[ch]++;
+                printf("GP%d touched (count %d, swing %d)\n", 26 + ch, count[ch], swing);
+            } else if (touched[ch] && swing < 50) {
+                touched[ch] = false;
+                printf("GP%d released\n", 26 + ch);
+            }
         }
-        printf("\n");
-        sleep_ms(200);
+        sleep_ms(100);
     }
 }
